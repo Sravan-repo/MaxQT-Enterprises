@@ -1,0 +1,12 @@
+#logs
+
+logs
+*.log
+
+# Node modules
+frontend/node_modules
+ 
+# Environment variables
+frontend/.env
+ 
+
