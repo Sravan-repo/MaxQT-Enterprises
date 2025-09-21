@@ -74,14 +74,14 @@ const Footer = () => {
       <ul className='space-y-2 text-gray-400'></ul>
       <li>
         <Link 
-        to="#"
+        to="/contact"
         className="hover:text-gray-800 transition-colors">
         Contact us
         </Link>
       </li>
       <li>
         <Link 
-        to="#"
+        to="/about"
         className="hover:text-gray-800 transition-colors">
         About us
         </Link>
@@ -131,7 +131,7 @@ const Footer = () => {
       <p className='text-black'> Call Us</p>
       <p>
         <TbFilePhone className="inline-block mr-2"/>
-        +91 987564123
+        +91 98924 66259
       </p>
     </div>
     </div>

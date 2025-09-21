@@ -111,7 +111,7 @@ const CorrugatedFastener = () => {
               <img
                 src={selectedProduct.img}
                 alt={selectedProduct.name}
-                className="max-w-xs mb-6 transition-transform duration-300 ease-in-out cursor-pointer hover:rounded-md hover:scale-205"
+                className="max-w-xs mb-6 transition-transform duration-300 ease-in-out cursor-pointer hover:rounded-md hover:scale-105"
               />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">

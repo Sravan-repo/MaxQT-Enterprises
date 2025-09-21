@@ -1,127 +1,142 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 
 const testimonialData = [
   { name: "Raul", title: "Ceo & Founder", quote: "Very Class A with Class A service by anyone I dealt with at Fortune Power Fastening." },
-  { name: "Sara", title: "CEO", quote: 'Fortune Power Fastening not only met that need but showed the flexibility to meet our demands while implementing time and cost saving processes.' },
+  { name: "Sara", title: "CEO", quote: "Fortune Power Fastening not only met that need but showed the flexibility to meet our demands while implementing time and cost saving processes." },
   { name: "Raj", title: "Store Owner", quote: "Today we can look back on a successful partnership during which we were able to reduce our outstanding debt and improve our cash flow." },
   { name: "Lilly", title: "Manager", quote: "The team at Fortune Power Fastening is knowledgeable, professional, and always ready to help with any questions or concerns." },
   { name: "John", title: "Contractor", quote: "I have been consistently impressed with the quality of their products and the reliability of their service." },
   { name: "Emily", title: "Designer", quote: "Fortune Power Fastening has become my go-to supplier for all my fastening needs. Their extensive product range and competitive pricing are unmatched." },
-  { name: "Michael", title: "Engineer", quote: "The team at Fortune Power Fastening is knowledgeable, professional, and always ready to help with any questions or concerns." }
+  { name: "Michael", title: "Engineer", quote: "The team at Fortune Power Fastening is knowledgeable, professional, and always ready to help with any questions or concerns." },
 ];
 
-const ITEMS_PER_VIEW = 3;
+const ITEMS_PER_VIEW_DESKTOP = 3;
+const ITEMS_PER_VIEW_TABLET = 2;
+const ITEMS_PER_VIEW_MOBILE = 1;
 
 const Testimonials = () => {
   const [current, setCurrent] = useState(0);
+  const [itemsPerView, setItemsPerView] = useState(ITEMS_PER_VIEW_DESKTOP);
 
+  // Update items per view based on window width
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrent((prev) => (prev + ITEMS_PER_VIEW) % testimonialData.length);
-    }, 3000);
-    return () => clearInterval(interval);
+    const updateItemsPerView = () => {
+      if (window.innerWidth < 640) { // small devices
+        setItemsPerView(ITEMS_PER_VIEW_MOBILE);
+      } else if (window.innerWidth < 1024) { // medium devices
+        setItemsPerView(ITEMS_PER_VIEW_TABLET);
+      } else {
+        setItemsPerView(ITEMS_PER_VIEW_DESKTOP);
+      }
+    };
+
+    updateItemsPerView();
+    window.addEventListener("resize", updateItemsPerView);
+    return () => window.removeEventListener("resize", updateItemsPerView);
   }, []);
 
-  // Get testimonials to display
+  // Auto slide on larger devices only
+  useEffect(() => {
+    // Only auto slide if more than 1 testimonial visible (tablet or desktop)
+    if (itemsPerView === ITEMS_PER_VIEW_MOBILE) return;
+
+    const interval = setInterval(() => {
+      setCurrent((prev) => (prev + itemsPerView) % testimonialData.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [itemsPerView]);
+
+  // Get visible testimonials based on current and itemsPerView
   const getVisibleTestimonials = () => {
     const visible = [];
-    for (let i = 0; i < ITEMS_PER_VIEW; i++) {
+    for (let i = 0; i < itemsPerView; i++) {
       visible.push(testimonialData[(current + i) % testimonialData.length]);
     }
     return visible;
   };
 
+  // Arrow handlers
   const handlePrev = () => {
     setCurrent((prev) =>
-      (prev - ITEMS_PER_VIEW + testimonialData.length) % testimonialData.length
+      (prev - itemsPerView + testimonialData.length) % testimonialData.length
     );
   };
 
   const handleNext = () => {
     setCurrent((prev) =>
-      (prev + ITEMS_PER_VIEW) % testimonialData.length
+      (prev + itemsPerView) % testimonialData.length
     );
   };
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: 24, textAlign: 'center', position: 'relative' }}>
-      <h2 style={{ fontWeight: 700, fontSize: 32 }}>TESTIMONIALS</h2>
-      <p style={{ color: '#888', marginBottom: 32 }}>See What Our Customers Say</p>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 300 }}>
-        <button
-          onClick={handlePrev}
-          style={{
-            background: '#fff',
-            border: '1px solid #ddd',
-            borderRadius: '50%',
-            width: 36,
-            height: 36,
-            marginRight: 16,
-            fontSize: 20,
-            cursor: 'pointer',
-            outline: 'none',
-          }}
-          aria-label="Previous"
-        >&lt;</button>
+    <section className="w-full py-12 max-w-6xl mx-auto px-4">
+      <h2 className="text-3xl font-bold text-center mb-2">TESTIMONIALS</h2>
+      <div className="flex justify-center">
+        <div className="w-20 h-1 bg-red-600 mb-6" />
+      </div>
+      <p className="text-center text-lg text-gray-900 mb-10">See What Our Customers Say</p>
 
-        <div style={{
-          display: 'flex',
-          gap: '24px',
-          width: 990,
-          justifyContent: 'center'
-        }}>
+      <div className="relative flex items-center justify-center">
+        {/* Left arrow: show only on mobile and large device */}
+        {itemsPerView === 1 && (
+          <button
+            onClick={handlePrev}
+            aria-label="Previous"
+            className="absolute left-0 z-10 bg-gray-300 border border-gray-300 rounded-full w-6 h-6 flex items-center justify-center text-xl hover:bg-red-50 transition"
+          >
+            &#8249;
+          </button>
+        )}
+
+        <div className={`flex gap-8 justify-center w-full`}>
           {getVisibleTestimonials().map((item, idx) => (
-            <div key={idx}
-              style={{
-                // background: '#fff',
-                // borderRadius: 16,
-                // boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                // padding: 24,
-                textAlign: 'left',
-                minWidth: 280,
-                flex: '1 1 0'
-              }}>
-              <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16 }}>
-                <div style={{ width: 64, height: 64, background: '#eee', borderRadius: '50%', marginRight: 16 }} />
+            <div
+              key={idx}
+              className="  p-6 flex flex-col min-w-[280px] max-w-sm"
+            >
+              <div className="flex items-center mb-4">
+                <div className="w-16 h-16 bg-gray-200 rounded-full mr-4" />
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: 18 }}>{item.name}</div>
-                  <div style={{ color: '#888', fontSize: 14 }}>{item.title}</div>
+                  <h3 className="font-semibold text-lg">{item.name}</h3>
+                  <p className="text-gray-800 text-sm">{item.title}</p>
                 </div>
               </div>
-              <div style={{ color: '#a94442', fontSize: 26, marginBottom: 12 }}></div>
-              <div style={{ color: '#333', fontStyle: 'italic', marginBottom: 12 }}>{item.quote}</div>
-              <div style={{ color: '#a94442', fontSize: 26 }}></div>
+              <blockquote className="text-red-700 text-xl mb-3"></blockquote>
+              <p className="text-gray-900 text-semibold">{item.quote}</p>
+              <blockquote className="text-red-700 text-xl mt-3"></blockquote>
             </div>
           ))}
         </div>
 
-        <button
-          onClick={handleNext}
-          style={{
-            background: '#fff',
-            border: '1px solid #ddd',
-            borderRadius: '50%',
-            width: 36,
-            height: 36,
-            marginLeft: 16,
-            fontSize: 20,
-            cursor: 'pointer',
-            outline: 'none',
-          }}
-          aria-label="Next"
-        >&gt;</button>
+        {/* Right arrow: show only on mobile */}
+        {itemsPerView === 1 && (
+          <button
+            onClick={handleNext}
+            aria-label="Next"
+            className="absolute right-0 z-10 bg-gray-300 border border-gray-300 rounded-full w-6 h-6 flex items-center justify-center text-2xl hover:bg-red-50 transition"
+          >
+            &#8250;
+          </button>
+        )}
       </div>
-      <div style={{ marginTop: 20 }}>
-        {Array.from({ length: Math.ceil(testimonialData.length / ITEMS_PER_VIEW) }).map((_, idx) => (
-          <span key={idx} style={{
-            display: 'inline-block', width: 10, height: 10,
-            borderRadius: '50%',
-            margin: '0 4px',
-            background: idx === Math.floor(current / ITEMS_PER_VIEW) ? '#a94442' : '#ccc'
-          }} />
+
+      {/* Pagination dots */}
+      <div className="flex justify-center mt-8 space-x-3">
+        {Array.from({ length: Math.ceil(testimonialData.length / itemsPerView) }).map((_, idx) => (
+          <button
+            key={idx}
+            onClick={() => setCurrent(idx * itemsPerView)}
+            className={`w-3 h-3 rounded-full transition-colors ${
+              idx === Math.floor(current / itemsPerView)
+                ? "bg-red-600"
+                : "bg-gray-300"
+            }`}
+            aria-label={`Go to testimonial page ${idx + 1}`}
+          />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 
